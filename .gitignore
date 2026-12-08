@@ -1,0 +1,4 @@
+*.cov
+*.jl.mem
+*.so
+/bench-output/

@@ -1,0 +1,15 @@
+[deps]
+BasicCompGeometry = "0c31748f-8c26-4873-98d7-afbf071564da"
+BasicPlanarGraphs = "4a488a8a-cb6f-4e41-b17f-f8c1443f9c10"
+DataStructures = "864edb3b-99cc-5e75-8d2d-829cb0a9cfe8"
+QuickEnv = "b4c4897f-8d96-4155-9008-62d2948bbcdb"
+Statistics = "10745b16-79ce-11e8-11f9-7d13ad32a3b2"
+
+[sources]
+BasicCompGeometry = {url = "https://github.com/sarielhp/BasicCompGeometry.jl", rev = "a200217329493e1067afa68f72bbc0d5284a71b6"}
+BasicPlanarGraphs = {url = "https://github.com/sarielhp/BasicPlanarGraphs.jl", rev = "194b5523c3ba36a51e1cb9b75f7b5d245e93b459"}
+
+[compat]
+julia = "1.13"
+DataStructures = "=0.19.6"
+QuickEnv = "=0.5.0"

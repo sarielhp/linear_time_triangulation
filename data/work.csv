@@ -1,0 +1,4 @@
+family,vertices,centroid_cuts,projected_ends,finishing_sweeps,di_searches,di_multiround,di_max_rounds
+comb,780,1485,5033,555,2079,0,1
+spiral,1024,2020,9113,936,2648,0,1
+star,1024,1915,11763,748,2606,0,1
