@@ -31,10 +31,15 @@ function layout(g::Geometry;reversed=false,strategy=:online,profile=false)
         Statistics(;strategy,phases=profile ? PhaseTimes() : nothing))
 end
 
-function thresholds(width)
+const DEFAULT_BASE_LIMIT = 64
+const DEFAULT_FINE_FLOOR = 48
+const DEFAULT_SAMPLE_DIVISOR = 1
+const DEFAULT_ROOT_STOP = 48
+
+function thresholds(width;fine_floor=DEFAULT_FINE_FLOOR,sample_divisor=DEFAULT_SAMPLE_DIVISOR)
     j = trailing_zeros(width)
-    fine = max(10,1<<(j÷4))
-    fine,max(fine,(1<<(7j÷8))÷8)
+    fine = max(fine_floor,1<<(j÷4))
+    fine,max(fine,(1<<(7j÷8))÷sample_divisor)
 end
 
 function refine(run::Run,b::Block,root::Face,stop,sample_stop;audit=nothing)
@@ -63,16 +68,17 @@ function refine(run::Run,b::Block,root::Face,stop,sample_stop;audit=nothing)
     (;leaves,sample,walls)
 end
 
-function build!(run::Run;audit=nothing)
+function build!(run::Run;audit=nothing,base_limit=DEFAULT_BASE_LIMIT,
+        fine_floor=DEFAULT_FINE_FLOOR,sample_divisor=DEFAULT_SAMPLE_DIVISOR)
     g = run.geometry
     for id in lastindex(run.blocks):-1:2
         b = run.blocks[id]
         isnothing(b) && continue
-        if b.hi-b.lo <= 12
+        if b.hi-b.lo <= base_limit
             run.suppliers[id] = Supplier(b,Gap[],nothing)
         else
             root = open_root(g,b.lo,b.hi,b.extreme)
-            fine,coarse = thresholds(b.width)
+            fine,coarse = thresholds(b.width;fine_floor,sample_divisor)
             result = refine(run,b,root,fine,coarse;audit)
             map = @phase run.stats maps query_map(g,b,result.leaves,length(result.walls),run.stats)
             run.suppliers[id] = Supplier(b,result.sample,map)

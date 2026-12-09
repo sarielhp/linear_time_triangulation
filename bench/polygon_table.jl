@@ -2,7 +2,8 @@ using QuickEnv # silent
 using Printf, Statistics
 
 const METHODS = [
-    "centroid" => "Centroid (142)", "di" => "Dallant--Iacono",
+    "centroid" => "Centroid", "di" => "Dallant--Iacono",
+    "chazelle" => "Chazelle",
     "sweep" => "Sweep", "auto" => "Auto", "seidel" => "Seidel",
     "ear_cut" => "Ear clipping", "ear_cut_u_kd_tree" => "Ear clipping, Kd-tree",
     "sweep_exact" => "Sweep, exact kernel",
@@ -42,8 +43,9 @@ function write_table(io)
     println(io, raw" & \multicolumn{3}{c}{Comb} & \multicolumn{3}{c}{Double spiral} & \multicolumn{3}{c}{Star} ", raw"\tabularnewline")
     println(io, raw"\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(l){8-10}")
     println(io, "Vertices & ", join([vertices[c] for c in cases], " & "), raw" ", raw"\tabularnewline")
-    headings = Dict("centroid"=>"Linear-time algorithms (Julia)",
-                    "sweep"=>"BasicCompGeometry (Julia)", "triage_julia"=>"Triage")
+    headings = Dict("centroid"=>"Linear-time algorithms (Julia) -- running times in ms",
+                    "sweep"=>"BasicCompGeometry (Julia) -- running times in ms",
+                    "triage_julia"=>"Triage -- running times in ms")
     for (method,label) in METHODS
         if haskey(headings,method)
             println(io, raw"\midrule")

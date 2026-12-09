@@ -24,3 +24,21 @@ const DI = parentmodule(@__MODULE__).LinearTimeTriangulations.DI
 const S = DI.S
 include("di_tests.jl")
 end
+
+module ChazelleCoreTests
+const ChazelleTriangulations = parentmodule(@__MODULE__).LinearTimeTriangulations.Chazelle
+include("chazelle_core.jl")
+end
+
+module ChazelleMergeTests
+const ChazelleTriangulations = parentmodule(@__MODULE__).LinearTimeTriangulations.Chazelle
+include("chazelle_merge.jl")
+end
+
+module ChazelleTests
+using Test
+using ..Corpus, ..Validation, ..LinearValidation
+const CT = parentmodule(@__MODULE__).LinearTimeTriangulations.Chazelle
+const S = CT.S
+include("chazelle_tests.jl")
+end

@@ -1,6 +1,7 @@
 @testset "Centroid subdivision at the twenty-gon root" begin
     g = lens_geometry()
-    run = S.build!(S.layout(g;strategy=:centroid))
+    # Exercise a non-base 16-edge supplier on the 20-gon lens fixture.
+    run = S.build!(S.layout(g;strategy=:centroid);base_limit=12,fine_floor=10,sample_divisor=8)
     root = S.polygon_root(g)
     trees = []
     audit(event,payload) = event == :centroid && push!(trees,payload)

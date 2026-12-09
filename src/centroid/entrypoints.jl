@@ -14,11 +14,13 @@ function check_edges(vertices)
         throw(ArgumentError("input edges must be nonvertical"))
 end
 
-function run_root(g::Geometry;audit=nothing,reversed=false,strategy=:online,profile=false)
-    run = build!(layout(g;reversed,strategy,profile);audit)
+function run_root(g::Geometry;audit=nothing,reversed=false,strategy=:online,profile=false,
+        base_limit=DEFAULT_BASE_LIMIT,fine_floor=DEFAULT_FINE_FLOOR,
+        sample_divisor=DEFAULT_SAMPLE_DIVISOR,root_stop=DEFAULT_ROOT_STOP)
+    run = build!(layout(g;reversed,strategy,profile);audit,base_limit,fine_floor,sample_divisor)
     b = run.blocks[1]::Block
     initial = g.closed ? polygon_root(g) : open_root(g,b.lo,b.hi,b.extreme)
-    root = refine(run,b,initial,10,typemax(Int);audit)
+    root = refine(run,b,initial,root_stop,typemax(Int);audit)
     faces = @phase run.stats completion complete!(run,root;audit)
     (;run,b,root,faces)
 end
@@ -33,7 +35,9 @@ original vertex IDs, together with the run, root, and operation counters.
 Choose :online for manuscript 124, :batch for 125, or :centroid for 142. Pass profile=true
 to collect phase durations (nanoseconds) in stats.phases.
 """
-function triangulate(input;audit=nothing,strategy=:online,profile=false)
+function triangulate(input;audit=nothing,strategy=:online,profile=false,
+        base_limit=DEFAULT_BASE_LIMIT,fine_floor=DEFAULT_FINE_FLOOR,
+        sample_divisor=DEFAULT_SAMPLE_DIVISOR,root_stop=DEFAULT_ROOT_STOP)
     original = Point[point(p) for p in input]
     n = length(original)
     n >= 3 || throw(ArgumentError("at least three polygon vertices are required"))
@@ -47,7 +51,8 @@ function triangulate(input;audit=nothing,strategy=:online,profile=false)
     push!(vertices,vertices[1])
     check_edges(vertices)
     g = Geometry(vertices,enclosing_frame(original),true)
-    (;run,root,faces) = run_root(g;audit,strategy,profile,reversed=area<0)
+    (;run,root,faces) = run_root(g;audit,strategy,profile,reversed=area<0,
+        base_limit,fine_floor,sample_divisor,root_stop)
     result = @phase run.stats output polygon_output(g,faces,root.walls,order)
     (;vertices=original,result...,run,root,stats=run.stats)
 end
@@ -66,7 +71,9 @@ vertices first. A dart with carrier zero is vertical and gives its
 generating vertex in `source`. The strategy and profile keywords work as in
 `triangulate`.
 """
-function decompose_chain(input;frame,audit=nothing,strategy=:online,profile=false)
+function decompose_chain(input;frame,audit=nothing,strategy=:online,profile=false,
+        base_limit=DEFAULT_BASE_LIMIT,fine_floor=DEFAULT_FINE_FLOOR,
+        sample_divisor=DEFAULT_SAMPLE_DIVISOR,root_stop=DEFAULT_ROOT_STOP)
     vertices = Point[point(p) for p in input]
     length(vertices) >= 2 || throw(ArgumentError("at least two chain vertices are required"))
     box = rectangle(frame...)
@@ -75,7 +82,8 @@ function decompose_chain(input;frame,audit=nothing,strategy=:online,profile=fals
         throw(ArgumentError("frame must strictly enclose the chain"))
     check_edges(vertices)
     g = Geometry(vertices,box,false)
-    (;run,b,root,faces) = run_root(g;audit,strategy,profile)
+    (;run,b,root,faces) = run_root(g;audit,strategy,profile,
+        base_limit,fine_floor,sample_divisor,root_stop)
     result = @phase run.stats output chain_output(g,b,faces,root.walls)
     (;result...,vertices,frame=box,run,root,stats=run.stats)
 end

@@ -16,14 +16,21 @@ function root_trace(event, info)
     println("Root trial columns: ", join(walls,", "), ". Chosen cut: x = ", x, ".")
 end
 
-centroid_mesh = Centroid.triangulate(polygon; audit=root_trace)
+# Lower the direct-base and leaf cutoffs on this 20-vertex toy example so the
+# 16-edge supplier block builds a non-base sample (default defaults use 64/48).
+centroid_mesh = Centroid.triangulate(polygon; audit=root_trace,
+    base_limit=12, fine_floor=10, sample_divisor=8, root_stop=10)
 di_mesh = DI.triangulate(polygon; K=16)
-@assert length(centroid_mesh.triangles) == length(di_mesh.triangles) == 18
-println("Both algorithms returned 18 triangles on the 20 original vertices.")
+chazelle_mesh = Chazelle.triangulate(polygon; beta=1//5, base_size=8)
+@assert length(centroid_mesh.triangles) == length(di_mesh.triangles) ==
+        length(chazelle_mesh.triangles) == 18
+println("All three algorithms (Centroid, DI, Chazelle) returned 18 triangles on the 20 original vertices.")
 
 frame = (-2,-110,21,110)
 chain = Centroid.decompose_chain(polygon; frame)
 di_chain = DI.decompose_chain(polygon; frame, K=16)
+ch_chain = Chazelle.decompose_chain(polygon; frame, beta=1//5, base_size=8)
 @assert all(
-    (a.point,a.carrier) == (b.point,b.carrier) for (a,b) in zip(chain.hits,di_chain.hits))
-println("The open chain has ", length(chain.faces), " interior face walks.")
+    (a.point,a.carrier) == (b.point,b.carrier) == (c.point,c.carrier)
+    for (a,b,c) in zip(chain.hits,di_chain.hits,ch_chain.hits))
+println("The open chain has ", length(chain.faces), " interior face walks (identical across all three).")

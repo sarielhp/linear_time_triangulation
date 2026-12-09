@@ -1,4 +1,4 @@
-family,vertices,centroid_cuts,projected_ends,finishing_sweeps,di_searches,di_multiround,di_max_rounds
-comb,780,1485,5033,555,2079,0,1
-spiral,1024,2020,9113,936,2648,0,1
-star,1024,1915,11763,748,2606,0,1
+family,vertices,centroid_cuts,projected_ends,finishing_sweeps,di_searches,di_multiround,di_max_rounds,chazelle_merges,chazelle_oracle_queries,chazelle_fusion_steps,chazelle_conf_splits,chazelle_shielding_steps
+comb,780,197,234,136,2079,0,1,97,100,5529,2,6
+spiral,1024,251,440,186,2648,0,1,127,164,8578,0,0
+star,1024,230,373,159,2606,0,1,127,199,10140,147,240
