@@ -6,14 +6,16 @@ Exact-rational Julia implementations, test suites, and benchmarks for **three** 
 2. **Dallant–Iacono (`DI`)** — our independent implementation of Justin Dallant and John Iacono’s [*Simple Linear-Time Polygon Triangulation*](https://arxiv.org/abs/2612.04591) (hierarchical rough trapezoidations, recursive separator-guided shooting, and multi-round balanced-chord search).
 3. **Chazelle (1991) (`Chazelle`)** — our implementation of Bernard Chazelle’s original deterministic linear-time algorithm (*Triangulating a Simple Polygon in Linear Time*, DCG 6(5):485–524, 1991: conformal $\gamma$-granular submaps, two-way region-tracking fusion, centroid-tree conformality restoration with Lemma 2.4 shielding, planar-separator ray-shooting oracles, and down-phase refinement).
 
+This repository and the accompanying paper were developed with AI assistance.
+
 ## Quick start: try the twenty-gon
 
 From a terminal with Julia 1.13 installed (tested with 1.13.4):
 
 ```sh
-git clone https://github.com/sarielhp/linear_time_triagulation.git
-cd linear_time_triagulation
-export QUICKENV_DISABLE_AUTO=true
+git clone https://github.com/sarielhp/linear_time_triangulation.git
+cd linear_time_triangulation
+export QUICKENV_DISABLE_AUTO=true   # keep Julia pinned to --project=. (scripts use QuickEnv)
 julia --project=. -e 'using Pkg; Pkg.instantiate()'
 julia --project=. examples/twenty_gon.jl
 ```
@@ -22,7 +24,7 @@ This runs all three algorithms (`Centroid`, `DI`, and `Chazelle`) on the 20-vert
 
 ## Try your own polygon
 
-Run this in Julia from the checkout after the setup above:
+Start Julia with `julia --project=.` from the checkout after the setup above and run:
 
 ```julia
 include("src/LinearTimeTriangulations.jl")
@@ -64,12 +66,12 @@ This runs the complete test suites for all three implementations (**over 74,000 
 
 ```sh
 export QUICKENV_DISABLE_AUTO=true JULIA_NUM_THREADS=1
-julia --project=. bench/polygon_table.jl          # prints Table 6.2 in LaTeX from data/
+julia --project=. bench/polygon_table.jl          # prints the paper's Table 6.2 in LaTeX from data/
 julia --project=. bench/compare_linear.jl 256     # quick 3-way timing trial at n=256
 julia --project=. bench/work.jl                   # untimed operation counters at n=1024
 ```
 
-Full reproduction commands (including the `BasicCompGeometry` and C++/Julia `Triage` library comparison) are in [bench/README.md](bench/README.md), and the archived 4-repeat raw measurements live in [data/](data/).
+Full reproduction commands (including the [BasicCompGeometry](https://github.com/sarielhp/BasicCompGeometry.jl) and C++/Julia [Triage](https://github.com/sarielhp/triage) library comparison) are in [bench/README.md](bench/README.md), and the archived 4-repeat raw measurements live in [data/](data/).
 
 Median polygon triangulation times in milliseconds (4 runs, single-threaded Julia 1.13.4 on AMD Ryzen 7 5700G):
 
